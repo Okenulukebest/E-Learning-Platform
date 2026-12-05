@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>{{ course.title }} - LASU Learn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #0a1f4d; color: white; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar .logo { font-size: 22px; font-weight: 800; text-align: center; }
+    .sidebar .logo span { color: #FFCC00; }
+    .sidebar .user { text-align: center; margin: 16px 0 20px; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; }
+    .sidebar .user .avatar { width: 48px; height: 48px; border-radius: 50%; background: #FFCC00; color: #003399; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .sidebar .user b { font-size: 13px; display: block; }
+    .sidebar .user small { font-size: 11px; color: #cbd5ff; }
+    .sidebar a { display: block; color: #dbe2ff; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #003399; color: white; }
+    .sidebar .logout { margin-top: auto; background: #c62828; color: white; text-align: center; font-weight: 700; }
+    .main { flex: 1; overflow-x: hidden; }
+    .header { background: #003399; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header .title { font-weight: 700; }
+    .header small { font-size: 10px; color: #b3ffb3; }
+    .role-badge { background: #FFCC00; color: #003399; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; margin-left: 8px; }
+    .level-badge { background: white; color: #003399; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+    .content { max-width: 780px; margin: 20px auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .btn { background: #003399; color: white; padding: 9px 13px; border-radius: 7px; text-decoration: none; font-size: 13px; display: inline-block; border: none; cursor: pointer; font-weight: 700; }
+    .btn-white { background: white; color: #003399; }
+    .btn-red { background: #c62828; }
+    .btn-green { background: #00a651; }
+    .btn-yellow { background: #FFCC00; color: #003399; }
+    .btn-blue { background: #1565c0; }
+    .theory-box { background: #fffff0; border: 2px solid #003399; border-radius: 8px; padding: 15px; margin: 15px 0; max-height: 500px; overflow-y: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+    .theory-box h4 { margin: 0 0 10px; color: #003399; }
+    .download-section { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; }
+    .download-btn { flex: 1; min-width: 180px; padding: 12px; text-align: center; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 13px; }
+    .download-btn.pdf { background: #e8f5e9; color: #2e7d32; border: 2px solid #2e7d32; }
+    .download-btn.video { background: #e3f2fd; color: #003399; border: 2px solid #003399; }
+    .view-btn { background: #FFCC00; color: #003399; border: 2px solid #003399; flex: 1; min-width: 180px; padding: 12px; text-align: center; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 13px; }
+    .lesson { margin: 15px 0; padding: 10px; border-left: 4px solid #FFCC00; background: #fffbe6; border-radius: 4px; }
+    .lesson h4 { margin: 0 0 8px; color: #003399; }
+    .lesson p { font-size: 14px; line-height: 1.6; margin: 0; }
+    .video-player { width: 100%; border-radius: 8px; margin-top: 10px; background: black; }
+    .desc { font-size: 12px; color: #555; }
+    .actions { margin-top: 20px; }
+    .actions .btn { margin-right: 5px; margin-bottom: 5px; }
+    .footnote { font-size: 11px; color: #777; margin-top: 20px; line-height: 1.5; }
+    .admin-tools { background: #e8f5e9; border: 2px solid #2e7d32; border-radius: 8px; padding: 12px; margin-top: 20px; }
+    @media (max-width: 768px) { .sidebar { display: none; } body { display: block; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="user"><div class="avatar">L</div><b>Lukmon Idiat Omowummi</b><small>{{ session.username }} • {{ session.role }}</small></div>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/course/{{ course.id }}" class="active">📚 Course</a>
+    <a href="/quiz/{{ course.id }}">📝 Quiz</a>
+    <a href="/progress">📈 Progress</a>
+    {% if session.role in ['Lecturer', 'Admin'] %}<a href="/admin">🛠️ Admin</a><a href="/admin">⬆️ Upload Lecture</a>{% endif %}
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+  <div class="main">
+    <div class="header">
+      <div><span class="title">{{ course.title }}</span><span class="role-badge">{{ session.role }}</span> {% if course.level %}<span class="level-badge">Level: {{ course.level }}</span>{% endif %}<br><small id="status">Online</small></div>
+      <div><a href="/dashboard" class="btn btn-white">Back</a> <a href="/logout" class="btn btn-red">Logout</a></div>
+    </div>
+    <div class="content">
+      <h3>{{ course.title }} — {{ course.id }} {% if course.level %}[ {{ course.level }} ]{% endif %}</h3>
+      <p class="desc">{{ course.desc or course.description }}</p><hr>
+      {% if course.theory_lecture %}<div class="theory-box"><h4>Theory Lecture / Full Course Outline</h4>{{ course.theory_lecture }}</div>{% endif %}
+      {% if course.lecture_video %}<h4>Video Lecture ({{ course.level }})</h4><video class="video-player" controls preload="metadata"><source src="{{ url_for('static', filename='uploads/' + course.lecture_video) }}" type="video/mp4">Your browser does not support video.</video><p style="font-size:11px; color:green; margin:5px 0;">Low-res, downloadable for offline</p>{% endif %}
+      <h4>Files Uploaded for {{ course.level }}</h4>
+      <div class="download-section">
+        {% if course.lecture_file %}<a href="/view/{{ course.id }}" class="view-btn">View PDF / Word<br><small>Preview before download</small></a><a href="{{ url_for('static', filename='uploads/' + course.lecture_file) }}" download class="download-btn pdf" onclick="trackDownload('{{ course.id }}', '{{ course.title }}', 'PDF', '/static/uploads/{{ course.lecture_file }}')">Download PDF / Word<br><small>{{ course.lecture_file }}</small></a>{% endif %}
+        {% if course.lecture_video %}<a href="{{ url_for('static', filename='uploads/' + course.lecture_video) }}" download class="download-btn video" onclick="trackDownload('{{ course.id }}', '{{ course.title }}', 'Video', '/static/uploads/{{ course.lecture_video }}')">Download Video<br><small>MP4 - Level {{ course.level }}</small></a>{% endif %}
+        {% if not course.lecture_file and not course.lecture_video %}<p style="font-size:12px; color:#888;">No file attached for this level yet.</p>{% endif %}
+      </div><hr>
+      {% for lesson in course.lessons %}<div class="lesson"><h4>{{ lesson.title }}</h4><p>{{ lesson.content }}</p>{% if lesson.video %}<p style="font-size:11px; color:green; margin:8px 0 0;">Video: {{ lesson.video }} (Low-res, downloadable)</p>{% endif %}</div>{% endfor %}
+      <div class="actions">
+        {% if session.role == 'Student' %}
+          <a href="/quiz/{{ course.id }}" class="btn btn-green">Take Offline Quiz</a><button onclick="cacheCourse()" class="btn btn-yellow">Save Offline</button>
+          {% if course.lecture_file %}<a href="/view/{{ course.id }}" class="btn btn-blue">View Document</a><a href="{{ url_for('static', filename='uploads/' + course.lecture_file) }}" download class="btn btn-blue" onclick="trackDownload('{{ course.id }}', '{{ course.title }}', 'PDF', '/static/uploads/{{ course.lecture_file }}')">Download PDF/Word</a>{% endif %}
+          {% if course.lecture_video %}<a href="{{ url_for('static', filename='uploads/' + course.lecture_video) }}" download class="btn btn-blue" onclick="trackDownload('{{ course.id }}', '{{ course.title }}', 'Video', '/static/uploads/{{ course.lecture_video }}')">Download Video</a>{% endif %}
+        {% elif session.role in ['Lecturer', 'Admin'] %}
+          <div class="admin-tools"><b>Lecturer / Admin Tools</b><p style="font-size:12px; margin:5px 0;">Upload new version of Theory, PDF/Word, or Video for Level {{ course.level }}</p>
+          <form method="POST" action="/upload_lecture/{{ course.id }}" enctype="multipart/form-data" style="margin-top:10px;">
+            <label style="font-size:12px; font-weight:bold;">Level</label>
+            <select name="level" style="width:100%; padding:10px; margin:4px 0; border:2px solid #ccd6f6; border-radius:6px;">
+              <option value="100" {% if course.level == '100' %}selected{% endif %}>100 Level</option>
+              <option value="200" {% if course.level == '200' %}selected{% endif %}>200 Level</option>
+              <option value="300" {% if course.level == '300' %}selected{% endif %}>300 Level</option>
+              <option value="400" {% if course.level == '400' %}selected{% endif %}>400 Level</option>
+              <option value="PGD" {% if course.level == 'PGD' %}selected{% endif %}>PGD</option>
+              <option value="Masters" {% if course.level == 'Masters' %}selected{% endif %}>Masters</option>
+              <option value="PHD" {% if course.level == 'PHD' %}selected{% endif %}>PHD</option>
+            </select>
+            <textarea name="theory_lecture" placeholder="Update Full Theory / Course Outline (Large Text)" style="width:100%; height:200px; padding:10px; border:2px solid #ccd6f6; border-radius:6px;">{{ course.theory_lecture }}</textarea>
+            <input type="file" name="lecture_file" accept=".pdf,.doc,.docx,.ppt,.pptx" style="margin-top:8px;">
+            <input type="file" name="lecture_video" accept="video/mp4,video/webm,video/mov" style="margin-top:8px;">
+            <button type="submit" class="btn" style="width:100%; margin-top:10px;">Update Lecture for Level {{ course.level }}</button>
+          </form>
+          <div style="margin-top:10px;"><a href="/quiz/{{ course.id }}" class="btn btn-green">Preview Quiz</a> <a href="/view/{{ course.id }}" class="btn btn-yellow">View Page as Student</a> <a href="/delete_course/{{ course.id }}" class="btn btn-red" onclick="return confirm('Delete this course?')">Delete</a></div>
+          </div>
+        {% endif %}
+      </div>
+      <p class="footnote">This page is cached by the Service Worker. Turn off internet and refresh, it will still work.</p>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+  <script>
+    function updateStatus() { const el = document.getElementById("status"); el.innerHTML = navigator.onLine ? "Online" : "Offline - Serving from Cache"; }
+    window.addEventListener("online", updateStatus); window.addEventListener("offline", updateStatus); updateStatus();
+  </script>
+</body>
+</html>

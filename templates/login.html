@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>Login - LASU Learn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
+    .login-box { background: white; padding: 28px 26px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,51,153,0.12); width: 100%; max-width: 420px; border-top: 6px solid #003399; }
+    .logo { text-align: center; color: #003399; font-weight: 800; font-size: 26px; letter-spacing: -0.5px; }
+    .logo span { color: #00a651; }
+    .sub { text-align: center; font-size: 12px; color: #777; margin: 4px 0 20px; }
+    label { display: block; font-size: 12px; color: #333; margin: 14px 0 5px; font-weight: 700; }
+    input, select { width: 100%; padding: 12px 12px; border: 2px solid #ccd6f6; border-radius: 8px; font-size: 14px; background: #fbfcff; }
+    input:focus, select:focus { outline: none; border-color: #003399; background: white; }
+    button { width: 100%; padding: 13px; background: #003399; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; margin-top: 18px; }
+    button:hover { background: #002277; }
+    .link { text-align: center; margin-top: 16px; font-size: 13px; color: #555; }
+    .link a { color: #003399; text-decoration: none; font-weight: 700; }
+    .error { background: #ffe1e1; color: #8b0000; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; text-align: center; }
+    .hint { font-size: 11px; color: #888; text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="sub">Low-Bandwidth E-Learning Portal</div>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <label for="identifier">Username or Email</label>
+      <input type="text" id="identifier" name="identifier" placeholder="e.g., john_doe or john@lasu.edu.ng" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+      <label for="login_type">Login As</label>
+      <select id="login_type" name="login_type" required>
+        <option value="">Select Login Type</option>
+        <option value="Student">Student</option>
+        <option value="Lecturer">Lecturer</option>
+        <option value="Admin">Admin</option>
+      </select>
+
+      <div id="levelDiv" style="display:none;">
+        <label for="level">Select Your Level</label>
+        <select id="level" name="level">
+          <option value="">Select Level</option>
+          <option value="100">100 Level</option>
+          <option value="200">200 Level</option>
+          <option value="300">300 Level</option>
+          <option value="400">400 Level</option>
+          <option value="PGD">PGD</option>
+          <option value="Masters">Masters</option>
+          <option value="PHD">PHD</option>
+        </select>
+      </div>
+
+      <div id="adminPinDiv" style="display:none;">
+        <label for="admin_pin">Admin PIN</label>
+        <input type="password" id="admin_pin" name="admin_pin" placeholder="Enter Admin PIN">
+      </div>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p class="link">No account? <a href="/register">Create Account</a></p>
+    <div class="hint">Welcome back, Lukmon Idiat Omowummi</div>
+  </div>
+
+<script>
+document.getElementById('login_type').addEventListener('change', function() {
+  const pinDiv = document.getElementById('adminPinDiv');
+  const pinInput = document.getElementById('admin_pin');
+  const levelDiv = document.getElementById('levelDiv');
+  const levelSelect = document.getElementById('level');
+  if (this.value === 'Admin') {
+    pinDiv.style.display = 'block';
+    pinInput.required = true;
+    levelDiv.style.display = 'none';
+    levelSelect.required = false;
+  } else if (this.value === 'Student') {
+    pinDiv.style.display = 'none';
+    pinInput.required = false;
+    levelDiv.style.display = 'block';
+    levelSelect.required = true;
+  } else {
+    pinDiv.style.display = 'none';
+    pinInput.required = false;
+    levelDiv.style.display = 'none';
+    levelSelect.required = false;
+  }
+});
+</script>
+</body>
+</html>

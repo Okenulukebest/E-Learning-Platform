@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>Dashboard - LASU Learn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; min-height: 100vh; }
+    /* SIDEBAR */
+    .sidebar { width: 240px; background: #0a1f4d; color: white; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar .logo { font-size: 22px; font-weight: 800; color: white; text-align: center; }
+    .sidebar .logo span { color: #FFCC00; }
+    .sidebar .user { text-align: center; margin: 16px 0 20px; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; }
+    .sidebar .user .avatar { width: 48px; height: 48px; border-radius: 50%; background: #FFCC00; color: #003399; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .sidebar .user b { font-size: 13px; display: block; }
+    .sidebar .user small { font-size: 11px; color: #cbd5ff; }
+    .sidebar a { display: block; color: #dbe2ff; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #003399; color: white; }
+    .sidebar .logout { margin-top: auto; background: #c62828; color: white; text-align: center; font-weight: 700; }
+    /* MAIN */
+    .main { flex: 1; padding: 0; overflow-x: hidden; }
+    .header { background: #003399; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header .title { font-weight: 700; font-size: 16px; }
+    .header .sub { font-size: 11px; color: #b3ffb3; }
+    .role-badge { background: #FFCC00; color: #003399; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+    .content { max-width: 780px; margin: 20px auto; padding: 0 16px 30px; }
+    .welcome { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 15px; }
+    .welcome h3 { margin: 0 0 5px; color: #003399; }
+    .welcome p { margin: 0; font-size: 13px; color: #555; }
+    .stats { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+    .stat { flex: 1; min-width: 110px; background: white; padding: 14px; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .stat .num { font-size: 22px; font-weight: 800; color: #003399; }
+    .stat .label { font-size: 11px; color: #555; margin-top: 4px; }
+    .section-title { color: #003399; font-size: 15px; margin: 20px 0 10px; border-bottom: 2px solid #FFCC00; padding-bottom: 5px; font-weight: 700; }
+    .course-card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 12px; border-left: 4px solid #003399; }
+    .course-card h4 { margin: 0 0 5px; color: #003399; }
+    .course-card .desc { font-size: 13px; color: #555; margin: 0 0 10px; }
+    .course-meta { font-size: 11px; color: #777; margin-bottom: 10px; }
+    .badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; background: #eef2ff; color: #003399; font-weight: bold; margin-right: 4px; }
+    .badge-video { background: #003399; color: white; }
+    .badge-file { background: #2e7d32; color: white; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { background: #003399; color: white; padding: 9px 13px; border-radius: 7px; text-decoration: none; font-size: 12px; border: none; cursor: pointer; font-weight: 700; display: inline-block; }
+    .btn-green { background: #00a651; }
+    .btn-yellow { background: #FFCC00; color: #003399; }
+    .btn-red { background: #c62828; }
+    .btn-outline { background: white; color: #003399; border: 2px solid #003399; }
+    .upload-box { background: #e8f5e9; border: 2px dashed #2e7d32; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 15px; }
+    .empty { text-align: center; color: #888; font-style: italic; padding: 20px; background: white; border-radius: 12px; }
+    @media (max-width: 768px) { .sidebar { display: none; } body { display: block; } }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="user">
+      <div class="avatar">L</div>
+      <b>Lukmon Idiat Omowummi</b>
+      <small>{{ session.username }} • {{ session.role }}</small><br>
+      <small id="net">● Online</small>
+    </div>
+    <a href="/dashboard" class="active">📊 Dashboard</a>
+    <a href="/progress">📈 Progress</a>
+    <a href="/dashboard">📚 Courses</a>
+    {% if session.role in ['Lecturer', 'Admin'] %}
+    <a href="/admin">🛠️ Admin</a>
+    <a href="/admin">⬆️ Upload Lecture</a>
+    {% endif %}
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      <div><span class="title">LASU Learn Dashboard</span><br><span class="sub">Welcome, {{ session.username }} | <span class="role-badge">{{ session.role }}</span></span></div>
+      <div style="font-size:12px;">Low-Bandwidth Mode</div>
+    </div>
+
+    <div class="content">
+      <div class="welcome">
+        <h3>Hello, {{ session.username }}</h3>
+        <p>
+          {% if session.role == 'Student' %}You can view courses, read full theory outlines, and download PDF/Word/Video lectures.
+          {% elif session.role == 'Lecturer' %}You can upload video lectures, large theory outlines, and PDF/Word materials.
+          {% elif session.role == 'Admin' %}Full access: Manage courses, approve admins with LASU ID, and view all student progress.
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">{{ courses|length }}</div><div class="label">Available Courses</div></div>
+        {% if session.role == 'Student' %}
+        <div class="stat"><div class="num">{{ downloaded_count }}</div><div class="label">Your Downloads</div></div>
+        <div class="stat"><div class="num">{{ quiz_count }}</div><div class="label">Quizzes Taken</div></div>
+        {% else %}
+        <div class="stat"><div class="num">{{ total_students }}</div><div class="label">Total Students</div></div>
+        <div class="stat"><div class="num">{{ total_downloads }}</div><div class="label">Material Downloads</div></div>
+        {% endif %}
+      </div>
+
+      {% if session.role in ['Lecturer', 'Admin'] %}
+      <div class="upload-box">
+        <h4 style="color:#2e7d32; margin:0 0 5px;">⬆️ Upload New Lecture</h4>
+        <p style="font-size:12px; margin:0 0 10px;">Upload Large Theory Outline (no limit), Video Lecture, or PDF/Word</p>
+        <a href="/admin" class="btn">Go to Admin Upload Page</a>
+      </div>
+      {% endif %}
+
+      <h4 class="section-title">📚 Courses</h4>
+      {% for c in courses %}
+      <div class="course-card">
+        <h4>{{ c.id }} - {{ c.title }}</h4>
+        <p class="desc">{{ c.desc }}</p>
+        <div class="course-meta">
+          {% if c.theory_lecture %}<span class="badge">📖 Theory: {{ c.theory_lecture|length }} chars</span>{% endif %}
+          {% if c.lecture_file %}<span class="badge badge-file">PDF/Word</span>{% endif %}
+          {% if c.lecture_video %}<span class="badge badge-video">Video</span>{% endif %}
+        </div>
+        <div class="actions">
+          {% if session.role == 'Student' %}
+            <a href="/course/{{ c.id }}" class="btn">👁️ View Course</a>
+            {% if c.lecture_file %}<a href="{{ url_for('static', filename='uploads/' + c.lecture_file) }}" download class="btn btn-outline" onclick="trackDownload('{{ c.id }}', '{{ c.title }}', 'PDF', '/static/uploads/{{ c.lecture_file }}')">⬇️ PDF/Word</a>{% endif %}
+            {% if c.lecture_video %}<a href="{{ url_for('static', filename='uploads/' + c.lecture_video) }}" download class="btn btn-outline" onclick="trackDownload('{{ c.id }}', '{{ c.title }}', 'Video', '/static/uploads/{{ c.lecture_video }}')">🎬 Video</a>{% endif %}
+            <a href="/quiz/{{ c.id }}" class="btn btn-green">Take Quiz</a>
+          {% elif session.role in ['Lecturer', 'Admin'] %}
+            <a href="/course/{{ c.id }}" class="btn">👁️ View</a>
+            <a href="/course/{{ c.id }}" class="btn btn-yellow">✏️ Edit Theory/Video/PDF</a>
+            <a href="/progress" class="btn btn-outline">📊 Student Progress</a>
+            <a href="/delete_course/{{ c.id }}" class="btn btn-red" onclick="return confirm('Delete this course?')">Delete</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty">No courses available yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    function updateNetStatus() {
+      const el = document.getElementById("net");
+      if (!el) return;
+      el.innerHTML = navigator.onLine ? "● Online" : "● Offline";
+    }
+    window.addEventListener("online", updateNetStatus);
+    window.addEventListener("offline", updateNetStatus);
+    updateNetStatus();
+  </script>
+</body>
+</html>

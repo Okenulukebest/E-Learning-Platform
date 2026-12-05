@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Register - LASU Learn</title>
+<style>body{font-family:'Segoe UI',Arial;background:#eef2ff;margin:0;display:flex;justify-content:center;padding:20px} .box{background:white;padding:25px;border-radius:12px;width:100%;max-width:420px;box-shadow:0 2px 10px rgba(0,0,0,.08)} h2{color:#003399;text-align:center} input,select{width:100%;padding:12px;margin:8px 0;border:2px solid #ccd6f6;border-radius:8px;box-sizing:border-box} button{width:100%;padding:13px;background:#003399;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer} .err{background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px} #levelBox,#adminBox{display:none} a{color:#003399}</style>
+</head>
+<body>
+<div class="box">
+<h2>LASU <span style="color:#FFCC00">Learn</span></h2>
+<p style="text-align:center;font-size:12px;color:#777">Create Account</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<form method="POST" enctype="multipart/form-data">
+<input type="text" name="username" placeholder="Username" required>
+<input type="email" name="email" placeholder="Email" required>
+<input type="password" name="password" placeholder="Password" required>
+<select name="account_type" id="account_type" onchange="toggleFields()" required>
+<option value="">Select Account Type</option>
+<option value="Student">Student</option>
+<option value="Lecturer">Lecturer</option>
+<option value="Admin">Admin</option>
+</select>
+<div id="levelBox">
+<label style="font-size:12px;font-weight:700">Your Level</label>
+<select name="level" id="levelSelect">
+<option value="">Select Level</option>
+<option value="100">100 Level</option>
+<option value="200">200 Level</option>
+<option value="300">300 Level</option>
+<option value="400">400 Level</option>
+<option value="500">500 Level</option>
+<option value="PGD">PGD</option>
+<option value="Masters">Masters</option>
+<option value="PHD">PHD</option>
+</select>
+</div>
+<div id="adminBox">
+<input type="password" name="admin_pin" placeholder="Admin PIN (4 digits)">
+<label style="font-size:12px">Upload LASU ID Card</label>
+<input type="file" name="lasu_id" accept=".jpg,.jpeg,.png,.pdf">
+</div>
+<button type="submit">Register</button>
+</form>
+<p style="text-align:center;font-size:13px">Already have account? <a href="/login">Login</a></p>
+</div>
+<script>
+function toggleFields(){
+  var t=document.getElementById('account_type').value;
+  document.getElementById('levelBox').style.display=(t==='Student')?'block':'none';
+  document.getElementById('adminBox').style.display=(t==='Admin')?'block':'none';
+  document.getElementById('levelSelect').required=(t==='Student');
+}
+</script>
+</body>
+</html>

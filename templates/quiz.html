@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>Quiz: {{ course.title }} - LASU Learn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #0a1f4d; color: white; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar .logo { font-size: 22px; font-weight: 800; text-align: center; }
+    .sidebar .logo span { color: #FFCC00; }
+    .sidebar .user { text-align: center; margin: 16px 0 20px; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; }
+    .sidebar .user .avatar { width: 48px; height: 48px; border-radius: 50%; background: #FFCC00; color: #003399; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .sidebar .user b { font-size: 13px; display: block; }
+    .sidebar .user small { font-size: 11px; color: #cbd5ff; }
+    .sidebar a { display: block; color: #dbe2ff; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #003399; color: white; }
+    .sidebar .logout { margin-top: auto; background: #c62828; color: white; text-align: center; font-weight: 700; }
+    .main { flex: 1; overflow-x: hidden; }
+    .header { background: #003399; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header small { font-size: 10px; color: #b3ffb3; }
+    .header a { color: white; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .role-badge { background: #FFCC00; color: #003399; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+    .content { max-width: 730px; margin: 20px auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .intro { font-size: 12px; color: #555; margin: 0 0 15px; line-height: 1.5; }
+    .theory-box { background: #f9faff; border: 2px solid #003399; border-radius: 8px; padding: 15px; margin-bottom: 20px; max-height: 400px; overflow-y: auto; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+    .download-section { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .download-btn { flex: 1; min-width: 150px; padding: 11px; background: #FFCC00; color: #003399; border: none; border-radius: 7px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center; font-size: 13px; }
+    .download-btn.video { background: #003399; color: white; }
+    .question { margin: 15px 0; padding: 12px; background: #f9faff; border-left: 4px solid #003399; border-radius: 6px; }
+    .question strong { display: block; margin-bottom: 8px; }
+    .opt { display: block; padding: 9px; margin: 6px 0; background: #eef2ff; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .opt:hover { background: #dde6ff; }
+    .opt input { margin-right: 6px; }
+    button.submit { padding: 13px; background: #00a651; color: white; border: none; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; font-size: 14px; margin-top: 10px; }
+    button.submit:hover { background: #008a44; }
+    button.submit:disabled { background: #888; cursor: not-allowed; }
+    #result { text-align: center; font-weight: bold; margin-top: 10px; font-size: 15px; }
+    .result-good { color: green; } .result-bad { color: #cc0000; }
+    .footer-links { font-size: 12px; text-align: center; margin-top: 15px; }
+    .footer-links a { color: #003399; text-decoration: none; font-weight: 700; }
+    @media (max-width: 768px) { .sidebar { display: none; } body { display: block; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="user"><div class="avatar">L</div><b>Lukmon Idiat Omowummi</b><small>{{ session.username }} • {{ session.role }}</small></div>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/dashboard">📚 Courses</a>
+    <a href="/quiz/{{ course.id }}" class="active">📝 Quiz</a>
+    <a href="/progress">📈 Progress</a>
+    {% if session.role in ['Lecturer', 'Admin'] %}<a href="/admin">🛠️ Admin</a><a href="/admin">⬆️ Upload Lecture</a>{% endif %}
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+  <div class="main">
+    <div class="header"><div>Quiz: {{ course.title }}<br><small id="net">Online</small> <span class="role-badge">{{ session.role }}</span></div><div><a href="/dashboard">← Back</a></div></div>
+    <div class="content">
+      <h3>{{ course.title }} ({{ course.code }})</h3>
+      <p class="intro">Offline-Capable Quiz. Answers saved in IndexedDB if offline. Auto-sync when online.</p>
+      {% if course.theory_lecture %}<h4>Theory Lecture / Course Outline</h4><div class="theory-box">{{ course.theory_lecture }}</div>{% endif %}
+      <h4>Course Materials (Download)</h4>
+      <div class="download-section">
+        {% if course.lecture_file %}<a class="download-btn" href="{{ url_for('static', filename='uploads/' + course.lecture_file) }}" download>⬇️ Download PDF / Word</a>{% endif %}
+        {% if course.lecture_video %}<a class="download-btn video" href="{{ url_for('static', filename='uploads/' + course.lecture_video) }}" download>🎬 Download Video Lecture</a>{% endif %}
+        {% if not course.lecture_file and not course.lecture_video %}<p style="font-size:12px; color:#888;">No file attached for this course yet.</p>{% endif %}
+      </div>
+      {% if course.lecture_video %}<h4>Watch Video Lecture</h4><video width="100%" controls style="border-radius:8px; margin-bottom:20px;"><source src="{{ url_for('static', filename='uploads/' + course.lecture_video) }}" type="video/mp4">Your browser does not support video.</video>{% endif %}
+      {% if session.role == 'Student' %}
+      <h3>Offline-Capable Quiz (Fig 4.4)</h3>
+      <form id="quizForm" data-total="{{ course.quiz|length }}">
+        {% for q in course.quiz %}<div class="question"><strong>Q{{ loop.index }}: {{ q.q }}</strong>{% for op in q.options %}<label class="opt"><input type="radio" name="q{{ loop.index0 }}" value="{{ loop.index0 }}" data-correct="{{ q.ans }}"> {{ op }}</label>{% endfor %}</div>{% endfor %}
+        <button type="button" id="submitBtn" class="submit" onclick="submitQuiz('{{ course.id }}')">Submit Quiz</button>
+      </form><p id="result"></p>
+      {% elif session.role in ['Lecturer', 'Admin'] %}
+        <div style="background:#e8f5e9; padding:15px; border-radius:8px; text-align:center; margin-top:20px;"><p><b>You are logged in as {{ session.role }}.</b></p><p style="font-size:12px;">Students can take this quiz and download materials. Lecturers upload via <a href="/upload_lecture">Upload Page</a></p><a href="/upload_lecture" style="background:#003399; color:white; padding:10px 15px; border-radius:6px; text-decoration:none;">+ Upload New Lecture</a></div>
+      {% endif %}
+      <p class="footer-links"><a href="/progress">View Progress →</a></p>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+  <script>
+    const TOTAL_QUESTIONS = parseInt(document.getElementById("quizForm")?.dataset.total || 0, 10);
+    function calculateScore() {
+      const answers = document.querySelectorAll('input[type="radio"]:checked');
+      if (answers.length < TOTAL_QUESTIONS) return null;
+      let correct = 0;
+      answers.forEach((input) => { const chosen = parseInt(input.value, 10); const correctIdx = parseInt(input.dataset.correct, 10); if (chosen === correctIdx) correct++; });
+      return Math.round((correct / TOTAL_QUESTIONS) * 100);
+    }
+    function submitQuiz(courseId) {
+      const score = calculateScore();
+      if (score === null) { const el = document.getElementById("result"); el.textContent = "⚠️ Please answer all questions before submitting."; el.style.color = "#cc8800"; return; }
+      const resultEl = document.getElementById("result"); resultEl.textContent = "Score: " + score + "% — Saved offline!"; resultEl.className = score >= 50 ? "result-good" : "result-bad";
+      const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "Saved ✓";
+      if (typeof saveOfflineQuiz === "function") saveOfflineQuiz(courseId, score); else localStorage.setItem("quiz_" + courseId, score);
+      setTimeout(() => { if (typeof trySync === "function") trySync(); window.location = "/progress"; }, 1000);
+    }
+    function updateNetStatus() { const el = document.getElementById("net"); el.innerHTML = navigator.onLine ? "● Online — Will Sync Direct" : "● Offline — Will Sync Later"; }
+    window.addEventListener("online", updateNetStatus); window.addEventListener("offline", updateNetStatus); updateNetStatus();
+  </script>
+</body>
+</html>

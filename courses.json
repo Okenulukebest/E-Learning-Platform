@@ -1,0 +1,73 @@
+[
+    {
+        "id": "CSC101",
+        "title": "Introduction to Computing",
+        "desc": "Basics of computing, low-data text lessons",
+        "lessons": [
+            {
+                "id": 1,
+                "title": "Lesson 1: What is Computer",
+                "type": "text",
+                "content": "A computer is an electronic device... This text lesson is <5KB optimized for low-bandwidth.",
+                "video": ""
+            },
+            {
+                "id": 2,
+                "title": "Lesson 2: Types of Computers",
+                "type": "text",
+                "content": "Analog, Digital, Hybrid computers explained in lightweight format.",
+                "video": ""
+            }
+        ],
+        "quiz": [
+            {
+                "q": "What does CPU mean?",
+                "options": [
+                    "Central Process Unit",
+                    "Central Processing Unit",
+                    "Computer Processing Unit"
+                ],
+                "ans": 1
+            }
+        ]
+    },
+    {
+        "id": "CSC201",
+        "title": "Offline-First Design",
+        "desc": "Learn PWA, Service Worker, IndexedDB",
+        "lessons": [
+            {
+                "id": 1,
+                "title": "PWA Architecture",
+                "type": "text",
+                "content": "PWA = Service Worker + Manifest + Cache + IndexedDB for offline.",
+                "video": ""
+            }
+        ],
+        "quiz": [
+            {
+                "q": "Which stores offline data?",
+                "options": [
+                    "RAM",
+                    "IndexedDB",
+                    "CPU"
+                ],
+                "ans": 1
+            }
+        ]
+    },
+    {
+        "id": "CSC103",
+        "title": "Introduction to Database",
+        "desc": "Database Structures",
+        "lessons": [
+            {
+                "id": 1,
+                "title": "Lesson 1",
+                "type": "text",
+                "content": "Database contains layers"
+            }
+        ],
+        "quiz": []
+    }
+]

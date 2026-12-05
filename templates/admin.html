@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin - LASU Learn</title>
+<style>*{box-sizing:border-box}body{font-family:'Segoe UI',Arial;background:#eef2ff;margin:0;display:flex;min-height:100vh}.sidebar{width:240px;background:#0a1f4d;color:white;padding:20px 14px;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}.sidebar .logo{font-size:22px;font-weight:800;text-align:center}.sidebar .logo span{color:#FFCC00}.sidebar a{display:block;color:#dbe2ff;text-decoration:none;padding:11px 12px;border-radius:8px;font-size:14px;margin-bottom:4px}.sidebar a.active,.sidebar a:hover{background:#003399;color:white}.sidebar .logout{margin-top:auto;background:#c62828;color:white;text-align:center;font-weight:700}.main{flex:1}.header{background:#003399;color:white;padding:14px 20px}.content{max-width:900px;margin:20px auto;background:white;padding:20px;border-radius:12px}input,select,textarea{width:100%;padding:11px;margin:6px 0;border:2px solid #ccd6f6;border-radius:8px;box-sizing:border-box}button{padding:12px;background:#003399;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer;width:100%}.card{border:1px solid #eee;padding:12px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}@media(max-width:768px){.sidebar{display:none}body{display:block}}</style>
+</head>
+<body>
+<div class="sidebar"><div class="logo">LASU <span>Learn</span></div><br><a href="/dashboard">📊 Dashboard</a><a href="/admin" class="active">🛠️ Admin</a><a href="/upload_lecture">⬆️ Upload Lecture</a><a href="/logout" class="logout">Logout</a></div>
+<div class="main"><div class="header"><b>Admin Panel</b></div>
+<div class="content"><h3>Add New Course</h3>
+<form method="POST" action="/admin" enctype="multipart/form-data">
+<input type="text" name="id" placeholder="Course Code e.g. CSC101" required>
+<input type="text" name="title" placeholder="Course Title" required>
+<input type="text" name="desc" placeholder="Description">
+<select name="level" required>
+<option value="">Select Level</option>
+<option value="100">100 Level</option>
+<option value="200">200 Level</option>
+<option value="300">300 Level</option>
+<option value="400">400 Level</option>
+<option value="500">500 Level</option>
+<option value="PGD">PGD</option>
+<option value="Masters">Masters</option>
+<option value="PHD">PHD</option>
+</select>
+<textarea name="theory_lecture" placeholder="Theory Lecture..."></textarea>
+<label>PDF / Word</label><input type="file" name="lecture_file" accept=".pdf,.doc,.docx,.ppt,.pptx">
+<label>Video</label><input type="file" name="lecture_video" accept="video/mp4,video/webm">
+<button type="submit">Add Course</button>
+</form>
+<h3 style="margin-top:25px">All Courses (Admin sees all)</h3>
+{% for c in courses %}
+<div class="card"><div><b>{{ c.id }} - {{ c.title }}</b><br><small>Level: {{ c.level }} | {{ c.lessons|length }} lessons</small></div>
+<div><a href="/course/{{ c.id }}">View</a> | <a href="/delete_course/{{ c.id }}" onclick="return confirm('Delete?')">Delete</a></div></div>
+{% else %}<p>No courses yet.</p>{% endfor %}
+<h3>Pending Admins</h3>
+{% for p in pending_admins %}
+<div class="card"><div><b>{{ p.username }}</b> - {{ p.email }}</div><div><a href="/approve_admin/{{ p.id }}">Approve</a> | <a href="/reject_admin/{{ p.id }}">Reject</a></div></div>
+{% else %}<p>No pending admins.</p>{% endfor %}
+</div></div>
+</body></html>

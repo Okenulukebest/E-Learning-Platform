@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>View - {{ course.title }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #0a1f4d; color: white; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar .logo { font-size: 22px; font-weight: 800; text-align: center; }
+    .sidebar .logo span { color: #FFCC00; }
+    .sidebar .user { text-align: center; margin: 16px 0 20px; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; }
+    .sidebar .user .avatar { width: 48px; height: 48px; border-radius: 50%; background: #FFCC00; color: #003399; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .sidebar .user b { font-size: 13px; display: block; }
+    .sidebar .user small { font-size: 11px; color: #cbd5ff; }
+    .sidebar a { display: block; color: #dbe2ff; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #003399; color: white; }
+    .sidebar .logout { margin-top: auto; background: #c62828; color: white; text-align: center; font-weight: 700; }
+    .main { flex: 1; overflow-x: hidden; }
+    .header { background: #003399; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header .title { font-weight: bold; font-size: 15px; }
+    .header a { color: white; text-decoration: none; font-size: 12px; background: rgba(255,255,255,0.15); padding: 6px 10px; border-radius: 5px; }
+    .box { background: white; padding: 22px; border-radius: 12px; max-width: 900px; margin: 20px auto; border-top: 5px solid #003399; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    iframe, video { width: 100%; height: 600px; border: 1px solid #ccd6f6; border-radius: 8px; background: black; }
+    a.btn { display: inline-block; margin-top: 15px; padding: 11px 18px; background: #003399; color: white; text-decoration: none; border-radius: 7px; font-weight: 700; }
+    a.btn-yellow { background: #FFCC00; color: #003399; }
+    .theory { background: #f9fafc; padding: 15px; border-radius: 8px; border: 1px solid #eee; white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
+    @media (max-width: 768px) { .sidebar { display: none; } body { display: block; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="user"><div class="avatar">L</div><b>Lukmon Idiat Omowummi</b><small>{{ session.username }} • {{ session.role }}</small></div>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/course/{{ course.id }}">📚 Course</a>
+    <a href="/view/{{ course.id }}" class="active">👁️ View Document</a>
+    <a href="/progress">📈 Progress</a>
+    {% if session.role in ['Lecturer', 'Admin'] %}<a href="/admin">🛠️ Admin</a><a href="/admin">⬆️ Upload Lecture</a>{% endif %}
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+  <div class="main">
+    <div class="header"><div class="title">View - {{ course.title }}</div><div><a href="/dashboard">← Dashboard</a></div></div>
+    <div class="box">
+      <h2 style="color:#003399; margin:0 0 5px;">{{ course.title }} ({{ course.level }})</h2>
+      <p style="color:#555; font-size:13px;">{{ course.description or course.desc }}</p>
+      {% if video_url %}
+      <h3>Video Lecture</h3>
+      <video controls src="{{ video_url }}"></video>
+      {% endif %}
+      {% if file_url %}
+      <h3>Document Preview</h3>
+      {% if file_type == 'pdf' %}
+      <iframe src="{{ file_url }}"></iframe>
+      {% elif file_type in ['doc','docx','ppt','pptx'] %}
+      <div style="background:#fffbe6; padding:15px; border-radius:8px; border:1px solid #FFCC00;">
+        <p>This file is a {{ file_type|upper }}. Preview is not supported in browser.</p>
+        <p>You can download it to view, or convert to PDF.</p>
+      </div>
+      {% else %}
+      <iframe src="{{ file_url }}"></iframe>
+      {% endif %}
+      <a class="btn" href="{{ file_url }}" download>⬇️ Download Document</a>
+      <a class="btn btn-yellow" href="/course/{{ course.id }}">Back to Course</a>
+      {% endif %}
+      {% if course.theory_lecture %}
+      <h3>Theory Lecture</h3>
+      <div class="theory">{{ course.theory_lecture }}</div>
+      {% endif %}
+      <br><br><a href="/dashboard" style="color:#003399; font-weight:700; text-decoration:none;">← Back to Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

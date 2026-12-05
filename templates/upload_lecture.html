@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>Upload Lecture - LASU Learn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #0a1f4d; color: white; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar .logo { font-size: 22px; font-weight: 800; text-align: center; }
+    .sidebar .logo span { color: #FFCC00; }
+    .sidebar .user { text-align: center; margin: 16px 0 20px; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; }
+    .sidebar .user .avatar { width: 48px; height: 48px; border-radius: 50%; background: #FFCC00; color: #003399; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .sidebar .user b { font-size: 13px; display: block; }
+    .sidebar .user small { font-size: 11px; color: #cbd5ff; }
+    .sidebar a { display: block; color: #dbe2ff; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #003399; color: white; }
+    .sidebar .logout { margin-top: auto; background: #c62828; color: white; text-align: center; font-weight: 700; }
+    .main { flex: 1; overflow-x: hidden; }
+    .header { background: #003399; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header .title { font-weight: bold; font-size: 15px; }
+    .header .sub { font-size: 11px; color: #b3ffb3; }
+    .header a { color: white; text-decoration: none; font-size: 12px; background: rgba(255,255,255,0.15); padding: 6px 10px; border-radius: 5px; }
+    .content { max-width: 730px; margin: 20px auto; background: white; padding: 22px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    label { display: block; font-size: 13px; color: #333; margin: 14px 0 5px; font-weight: 700; }
+    input[type="text"], select { width: 100%; padding: 12px; border: 2px solid #ccd6f6; border-radius: 8px; font-size: 14px; background: #fbfcff; }
+    input[type="file"] { width: 100%; padding: 10px; border: 2px dashed #ccd6f6; border-radius: 8px; background: #f9faff; margin: 4px 0; }
+    textarea { width: 100%; height: 400px; padding: 12px; font-size: 15px; border: 2px solid #ccd6f6; border-radius: 8px; background: #fffff0; line-height: 1.6; font-family: inherit; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #003399; }
+    button { width: 100%; padding: 13px; background: #003399; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; margin-top: 18px; }
+    button:hover { background: #002277; }
+    .hint { font-size: 11px; color: #777; margin-top: 3px; }
+    @media (max-width: 768px) { .sidebar { display: none; } body { display: block; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="user"><div class="avatar">L</div><b>Lukmon Idiat Omowummi</b><small>{{ session.username }} • {{ session.role }}</small></div>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/dashboard">📚 Courses</a>
+    <a href="/progress">📈 Progress</a>
+    <a href="/admin">🛠️ Admin</a>
+    <a href="/upload_lecture" class="active">⬆️ Upload Lecture</a>
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+  <div class="main">
+    <div class="header"><div><span class="title">Upload Lecture - Lecturer / Admin Only</span><br><span class="sub">Low-Bandwidth E-Learning Portal</span></div><div><a href="/dashboard">← Dashboard</a></div></div>
+    <div class="content">
+      <h2 style="color:#003399; margin:0 0 5px;">Upload Lecture</h2>
+      <p style="font-size:12px; color:#777; margin:0 0 10px;">Publish theory, PDF/Word and Video for a course. Students will see it by Level.</p>
+      <form method="POST" action="/upload_lecture" enctype="multipart/form-data">
+        <label for="course_title">Course Title</label>
+        <input type="text" id="course_title" name="course_title" placeholder="Course Title e.g. Introduction to Computer" required>
+
+        <label for="course_code">Course Code</label>
+        <input type="text" id="course_code" name="course_code" placeholder="Course Code e.g. CSC 101" required>
+
+        <label for="level">Level</label>
+        <select id="level" name="level" required>
+          <option value="">Select Level</option>
+          <option value="100">100 Level</option>
+          <option value="200">200 Level</option>
+          <option value="300">300 Level</option>
+          <option value="400">400 Level</option>
+          <option value="PGD">PGD</option>
+          <option value="Masters">Masters</option>
+          <option value="PHD">PHD</option>
+        </select>
+
+        <label for="theory_lecture">Theory Lecture / Course Outline (Large Text)</label>
+        <textarea id="theory_lecture" name="theory_lecture" placeholder="Paste full course outline here... Week 1 to Week 15, objectives, notes..." required></textarea>
+        <div class="hint">No limit - holds entire course outline</div>
+
+        <label>Upload PDF / Word Document</label>
+        <input type="file" name="lecture_file" accept=".pdf,.doc,.docx,.ppt,.pptx">
+        <div class="hint">Accepted: PDF, DOC, DOCX, PPT, PPTX</div>
+
+        <label>Upload Video Lecture</label>
+        <input type="file" name="lecture_video" accept="video/mp4,video/webm,video/mov">
+        <div class="hint">Accepted: MP4, WEBM, MOV - 360p recommended for low bandwidth</div>
+
+        <button type="submit">Publish Lecture</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

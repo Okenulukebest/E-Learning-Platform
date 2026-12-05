@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>Progress - LASU Learn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2ff; margin: 0; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #0a1f4d; color: white; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar .logo { font-size: 22px; font-weight: 800; text-align: center; }
+    .sidebar .logo span { color: #FFCC00; }
+    .sidebar .user { text-align: center; margin: 16px 0 20px; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; }
+    .sidebar .user .avatar { width: 48px; height: 48px; border-radius: 50%; background: #FFCC00; color: #003399; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .sidebar .user b { font-size: 13px; display: block; }
+    .sidebar .user small { font-size: 11px; color: #cbd5ff; }
+    .sidebar a { display: block; color: #dbe2ff; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 4px; }
+    .sidebar a.active, .sidebar a:hover { background: #003399; color: white; }
+    .sidebar .logout { margin-top: auto; background: #c62828; color: white; text-align: center; font-weight: 700; }
+    .main { flex: 1; overflow-x: hidden; }
+    .header { background: #003399; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header .title { font-weight: bold; font-size: 14px; }
+    .header .sub { font-size: 10px; color: #b3ffb3; display: block; margin-top: 2px; }
+    .header a { color: white; text-decoration: none; font-size: 12px; background: rgba(255,255,255,0.15); padding: 6px 10px; border-radius: 5px; }
+    .role-badge { background: #FFCC00; color: #003399; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+    .content { max-width: 730px; margin: 20px auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    h4 { color: #003399; margin: 18px 0 8px; font-size: 14px; border-bottom: 1px solid #e0e6ff; padding-bottom: 6px; }
+    h4:first-child { margin-top: 0; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 8px 10px; font-size: 13px; background: #f9faff; border-radius: 6px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    li.empty { color: #888; font-style: italic; justify-content: center; background: transparent; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: bold; }
+    .badge-pending { background: #FFF3CD; color: #856404; }
+    .badge-synced { background: #d4f5d4; color: #0a5c36; }
+    .badge-fail { background: #f5d4d4; color: #8b0000; }
+    .badge-download { background: #003399; color: white; }
+    #syncStatus { font-size: 11px; color: green; margin: 15px 0; text-align: center; }
+    #syncStatus.syncing { color: #cc8800; } #syncStatus.error { color: #cc0000; }
+    .actions { margin-top: 20px; text-align: center; }
+    .btn { background: #003399; color: white; padding: 10px 16px; border-radius: 7px; text-decoration: none; font-size: 13px; display: inline-block; border: none; cursor: pointer; font-weight: 700; }
+    .btn:hover { background: #002277; } .btn-yellow { background: #FFCC00; color: #003399; margin-left: 6px; }
+    .stats { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .stat { flex: 1; min-width: 120px; background: #eef2ff; padding: 12px; border-radius: 8px; text-align: center; }
+    .stat .num { font-size: 20px; font-weight: bold; color: #003399; }
+    .stat .label { font-size: 11px; color: #555; margin-top: 4px; }
+    .date { font-size: 10px; color: #888; }
+    .admin-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .admin-table th { background: #003399; color: white; padding: 8px; text-align: left; }
+    .admin-table td { padding: 8px; border-bottom: 1px solid #e0e6ff; }
+    @media (max-width: 768px) { .sidebar { display: none; } body { display: block; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">LASU <span>Learn</span></div>
+    <div class="user"><div class="avatar">L</div><b>Lukmon Idiat Omowummi</b><small>{{ session.username }} • {{ session.role }}</small></div>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/dashboard">📚 Courses</a>
+    <a href="/progress" class="active">📈 Progress</a>
+    {% if session.role in ['Lecturer', 'Admin'] %}<a href="/admin">🛠️ Admin</a><a href="/admin">⬆️ Upload Lecture</a>{% endif %}
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+  <div class="main">
+    <div class="header"><div><span class="title">{{ name }} — Progress</span><span class="sub">Sync Status Dashboard (Fig 4.5) | Role: <span class="role-badge">{{ session.role }}</span></span></div><div><a href="/dashboard">← Dashboard</a> <a href="/logout">Logout</a></div></div>
+    <div class="content">
+      {% if session.role == 'Student' %}
+      <div class="stats">
+        <div class="stat"><div class="num">{{ progress|length }}</div><div class="label">Synced Courses</div></div>
+        <div class="stat"><div class="num">{{ quizzes|length }}</div><div class="label">Offline Records</div></div>
+        <div class="stat"><div class="num">{{ downloads|length if downloads else 0 }}</div><div class="label">Downloads</div></div>
+      </div>
+      <h4>✅ Synced Progress (Server)</h4>
+      <ul>{% for k, v in progress.items() %}<li><span>{{ k }}</span><span class="badge badge-synced">{{ v }}%</span></li>{% else %}<li class="empty">No synced progress yet</li>{% endfor %}</ul>
+      <h4>⬇️ Your Downloaded Materials</h4>
+      <ul>{% for d in downloads %}<li><span>{{ d.course_title }} - {{ d.file_type }}<div class="date">{{ d.date }}</div></span><span class="badge badge-download">Downloaded</span></li>{% else %}<li class="empty">No downloads yet. Go to Course > Download PDF/Word/Video</li>{% endfor %}</ul>
+      <h4>⏳ Offline Quiz Results (Pending Sync)</h4>
+      <ul id="offlineList">{% for q in quizzes %}<li><span>{{ q.courseId }} — {{ q.score }}%<div class="date">{{ q.date }}</div></span>{% if q.synced %}<span class="badge badge-synced">Synced</span>{% else %}<span class="badge badge-pending">Pending</span>{% endif %}</li>{% else %}<li class="empty">No offline quiz results yet</li>{% endfor %}</ul>
+      <p id="syncStatus">Checking sync...</p>
+      <div class="actions"><a href="/dashboard" class="btn">← Back to Dashboard</a><button onclick="manualSync()" class="btn btn-yellow">🔄 Sync Now</button></div>
+      {% elif session.role in ['Lecturer', 'Admin'] %}
+      <div class="stats"><div class="stat"><div class="num">{{ all_students|length }}</div><div class="label">Total Students</div></div><div class="stat"><div class="num">{{ courses|length }}</div><div class="label">Your Courses</div></div><div class="stat"><div class="num">{{ pending_count }}</div><div class="label">Pending Sync</div></div></div>
+      <h4>📚 Your Uploaded Courses (Theory + Video + PDF/Word)</h4>
+      <ul>{% for c in courses %}<li><span><b>{{ c.id }}</b> - {{ c.title }}<div class="date">{% if c.theory_lecture %}Theory: {{ c.theory_lecture|length }} chars | {% endif %}{% if c.lecture_file %}PDF/Word ✓ | {% endif %}{% if c.lecture_video %}Video ✓{% endif %}</div></span><span class="badge badge-synced">Active</span></li>{% else %}<li class="empty">No courses uploaded yet. <a href="/admin">Upload now</a></li>{% endfor %}</ul>
+      <h4>👨‍🎓 Student Progress Overview</h4>
+      <table class="admin-table"><tr><th>Student Name</th><th>Course</th><th>Quiz Score</th><th>Downloaded</th><th>Status</th></tr>{% for s in all_progress %}<tr><td>{{ s.student_name }}</td><td>{{ s.courseId }}</td><td>{{ s.score }}%</td><td>{{ 'Yes' if s.downloaded else 'No' }}</td><td>{% if s.synced %}<span class="badge badge-synced">Synced</span>{% else %}<span class="badge badge-pending">Pending</span>{% endif %}</td></tr>{% else %}<tr><td colspan="5" style="text-align:center; color:#888;">No student activity yet</td></tr>{% endfor %}</table>
+      <p id="syncStatus">Online - Viewing all student records</p>
+      <div class="actions"><a href="/admin" class="btn">← Back to Admin Upload</a><a href="/dashboard" class="btn btn-yellow">Student View</a></div>
+      {% endif %}
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+  <script>
+    function manualSync() { const statusEl = document.getElementById("syncStatus"); if (!navigator.onLine) { statusEl.textContent = "⚠️ You are offline — will sync when connection returns."; statusEl.className = "error"; return; } statusEl.textContent = "⏳ Syncing..."; statusEl.className = "syncing"; if (typeof trySync === "function") { trySync(); setTimeout(() => window.location.reload(), 1500); } else { statusEl.textContent = "⚠️ Sync module not loaded."; statusEl.className = "error"; } }
+    function updateSyncStatus() { const statusEl = document.getElementById("syncStatus"); if (!statusEl) return; if (!navigator.onLine) { statusEl.textContent = "● Offline — records will sync automatically when online."; statusEl.className = "error"; } else { statusEl.textContent = "● Online — records sync automatically."; statusEl.className = ""; } }
+    window.addEventListener("online", () => { updateSyncStatus(); if (typeof trySync === "function") trySync(); }); window.addEventListener("offline", updateSyncStatus); updateSyncStatus();
+  </script>
+</body>
+</html>
